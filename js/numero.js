@@ -124,6 +124,7 @@ async function openNumero(id) {
       medioNombre: '',
       medioUrl: '',
       audio: '',
+      video: '',
       borrador: false,
       createdAt: new Date().toISOString(),
     };
@@ -145,6 +146,7 @@ function populateEditor(n) {
   $('#numMedioNombre').value = n.medioNombre || '';
   $('#numMedioUrl').value = n.medioUrl || '';
   $('#numAudio').value = n.audio || '';
+  $('#numVideo').value = n.video || '';
   $('#numBorrador').checked = Boolean(n.borrador);
   renderFuentes(n.fuentes || []);
   actualizarCuentaResumen();
@@ -165,6 +167,7 @@ function readEditor() {
     medioNombre: $('#numMedioNombre')?.value.trim() || '',
     medioUrl: $('#numMedioUrl')?.value.trim() || '',
     audio: $('#numAudio')?.value.trim() || '',
+    video: $('#numVideo')?.value.trim() || '',
     borrador: Boolean($('#numBorrador')?.checked),
   };
 }
