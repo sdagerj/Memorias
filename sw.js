@@ -1,5 +1,5 @@
 // Service worker: permite que la app funcione sin conexión (offline).
-const CACHE = 'memorias-v79';
+const CACHE = 'memorias-v80';
 const ASSETS = [
   './',
   './index.html',

@@ -140,6 +140,9 @@ export function construirMarkdown(entrega) {
   // El episodio de Spotify, si lo hay: la web pinta el reproductor bajo el titulo.
   if ((entrega.audio || '').trim()) l.push(`audio: ${yamlStr(entrega.audio.trim())}`);
 
+  // El video largo de YouTube, si lo hay: la web lo pinta bajo el titulo, antes de Spotify.
+  if ((entrega.video || '').trim()) l.push(`video: ${yamlStr(entrega.video.trim())}`);
+
   if (entrega.borrador) l.push('borrador: true');
 
   l.push('---');
@@ -179,6 +182,11 @@ export function problemasParaPublicar(entrega) {
   const audio = t(entrega.audio);
   if (audio && !/(?:open\.spotify\.com\/(?:embed\/)?episode\/|spotify:episode:)[A-Za-z0-9]{16,32}/.test(audio)) {
     faltan.push('El enlace del audio tiene que ser de un episodio de Spotify (open.spotify.com/episode/…).');
+  }
+
+  const video = t(entrega.video);
+  if (video && !/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|embed\/|shorts\/))[A-Za-z0-9_-]{6,}/.test(video)) {
+    faltan.push('El enlace del video tiene que ser de YouTube (youtu.be/… o youtube.com/watch?v=…).');
   }
 
   const mUrl = t(entrega.medioUrl);

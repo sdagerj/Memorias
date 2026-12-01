@@ -876,12 +876,19 @@ prueba('Una fuente con enlace inválido no llega a la web', async (b) => {
       sinAudio: m.construirMarkdown(base),
       malo: m.problemasParaPublicar({ ...base, audio: 'https://youtube.com/watch?v=abc' }),
       bueno: m.problemasParaPublicar({ ...base, audio: 'https://open.spotify.com/episode/3HUspxeHwX3oy6X4n4ATYM' }),
+      conVideo: m.construirMarkdown({ ...base, video: 'https://youtu.be/9hy0RyktbrI' }),
+      videoMalo: m.problemasParaPublicar({ ...base, video: 'https://open.spotify.com/episode/3HUspxeHwX3oy6X4n4ATYM' }),
+      videoBueno: m.problemasParaPublicar({ ...base, video: 'https://www.youtube.com/watch?v=9hy0RyktbrI' }),
     };
   });
   comprobar('el audio va a la cabecera del archivo', /^audio: "https:\/\/open\.spotify\.com\/episode\/3HUspxeHwX3oy6X4n4ATYM\?si=x"$/m.test(audio.conAudio), audio.conAudio.split('\n').find((l) => l.startsWith('audio')) || '(sin linea audio)');
   comprobar('sin audio no se escribe la linea', !/^audio:/m.test(audio.sinAudio));
   comprobar('rechaza un audio que no es de Spotify', audio.malo.length === 1, audio.malo.join(' '));
   comprobar('acepta un episodio de Spotify', audio.bueno.length === 0, audio.bueno.join(' '));
+  comprobar('el video de YouTube va a la cabecera', /^video: "https:\/\/youtu\.be\/9hy0RyktbrI"$/m.test(audio.conVideo));
+  comprobar('sin video no se escribe la linea', !/^video:/m.test(audio.sinAudio));
+  comprobar('rechaza un video que no es de YouTube', audio.videoMalo.length === 1, audio.videoMalo.join(' '));
+  comprobar('acepta un video de YouTube', audio.videoBueno.length === 0, audio.videoBueno.join(' '));
   comprobar('rechaza una fuente sin institución', problemas.sinNombre.length === 1);
   comprobar('permite publicar sin fuentes', problemas.vacia.length === 0);
 });
