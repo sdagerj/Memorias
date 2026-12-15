@@ -72,8 +72,28 @@ function renderCover(n) {
 
 // ── archivo de números ────────────────────────────────────────────────────────
 
+// Orden del archivo (pedido por ella el 15 dic 2026, para encontrarlas más
+// fácil): arriba las que aún no están en la web; después las publicadas, de la
+// fecha de publicación más reciente a la más vieja. La fecha que se muestra es
+// la de la columna, no el día en que se creó la ficha.
+export function ordenarPorPublicacion(items) {
+  const publicada = (n) => Boolean(n.webArchivo) && !n.borrador;
+  return [...items].sort((a, b) => {
+    const pa = publicada(a), pb = publicada(b);
+    if (pa !== pb) return pa ? 1 : -1;
+    const fa = a.fecha || '', fb = b.fecha || '';
+    if (fa !== fb) return fa < fb ? 1 : -1;
+    return (b.createdAt || 0) > (a.createdAt || 0) ? 1 : -1;
+  });
+}
+
+function fechaCorta(iso) {
+  if (!iso) return '';
+  return new Date(`${iso}T12:00:00`).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
 async function renderNumerosList() {
-  const items = await db.getAllNumbers();
+  const items = ordenarPorPublicacion(await db.getAllNumbers());
   const grid = $('#numerosGrid');
   const empty = $('#numerosEmpty');
   grid.innerHTML = '';
@@ -90,7 +110,7 @@ async function renderNumerosList() {
     card.innerHTML = `
       <div class="num-card-num">#${escHtml(n.numero || '?')}</div>
       <div class="num-card-gancho">${escHtml(n.gancho || '')}</div>
-      <div class="num-card-date">${formatDate(n.createdAt)}</div>`;
+      <div class="num-card-date">${(n.webArchivo && !n.borrador) ? 'Publicada · ' + fechaCorta(n.fecha) : (n.fecha ? 'Sin publicar · ' + fechaCorta(n.fecha) : 'Sin publicar · ' + formatDate(n.createdAt))}</div>`;
     card.addEventListener('click', () => openNumero(n.id));
     grid.appendChild(card);
   });
