@@ -389,6 +389,21 @@ prueba('El Word no se rompe con comillas, acentos ni signos raros', async (b) =>
     !/["&<>]/.test(r.nombre), r.nombre);
 });
 
+prueba('El archivo de números va por orden de publicación', async (b) => {
+  const p = await nuevaPagina(b);
+  const orden = await p.evaluate(async () => {
+    const m = await import('./js/numero.js');
+    return m.ordenarPorPublicacion([
+      { numero: 'vieja', fecha: '2026-11-04', webArchivo: 'a.md', createdAt: 5 },
+      { numero: 'borrador', fecha: '2026-12-16', createdAt: 1 },
+      { numero: 'nueva', fecha: '2026-12-09', webArchivo: 'b.md', createdAt: 2 },
+      { numero: 'media', fecha: '2026-12-02', webArchivo: 'c.md', createdAt: 9 },
+    ]).map((n) => n.numero).join(',');
+  });
+  comprobar('sin publicar arriba y luego de la más reciente a la más vieja',
+    orden === 'borrador,nueva,media,vieja', orden);
+});
+
 prueba('La revisión mide qué tan trabajado está el número elegido', async (b) => {
   const p = await nuevaPagina(b);
   const r = await p.evaluate(async () => {
